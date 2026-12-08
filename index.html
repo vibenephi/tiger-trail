@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tiger Trail Lap</title>
-<meta name="claude:search" content="A side-scrolling running game where a cartoon tiger races one timed lap of a jungle dirt trail. Players switch between three lanes to run around trees, jump over puddles, holes, rocks and logs, and collect gold coins for bonus points. Works with keyboard on a computer or swipes and big buttons on a phone, like an endless-runner arcade game with a finish line, medals and a best-lap record.">
+<meta name="claude:search" content="A side-scrolling running game where a cartoon tiger races one timed lap of a jungle dirt trail. Players switch between three lanes to run around trees, jump over puddles, holes, rocks and logs, and collect gold coins for bonus points. Works with keyboard on a computer or swipes and big buttons on a phone, like an endless-runner arcade game with a finish line, medals and a best-lap record. Players can switch between a side view and a front view from behind the tiger, and phones get touch controls automatically.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -28,6 +28,8 @@ header h1{font-size:clamp(28px,5vw,44px);font-weight:800;color:var(--tiger)}
 header p{margin:0;color:var(--mute)}
 #best{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--gold);font-weight:700}
 @media (max-height:500px){header{display:none}}
+.touch header p{display:none}.touch header h1{font-size:26px}.touch .wrap{padding-top:8px}
+body{touch-action:manipulation}
 </style>
 <header>
   <div><h1>Tiger Trail Lap</h1><p>One lap of the jungle trail. Dodge, leap, grab the gold, beat the clock.</p></div>
@@ -36,6 +38,11 @@ header p{margin:0;color:var(--mute)}
 
 <style>
 .stage{position:relative;height:clamp(220px,min(56vw,calc(100vh - 200px)),560px);height:clamp(220px,min(56vw,calc(100svh - 200px)),560px);border-radius:18px;overflow:hidden;border:3px solid #08170e;box-shadow:0 10px 30px rgba(0,0,0,.4);touch-action:none;user-select:none;-webkit-user-select:none;background:#5fae4e}
+.front .stage{height:clamp(220px,min(125vw,calc(100vh - 200px)),640px);height:clamp(220px,min(125vw,calc(100svh - 200px)),640px)}
+.ib.v{width:auto;padding:0 10px;font-size:14px}
+.seg{display:inline-flex;background:#e9dfc6;border-radius:12px;padding:3px;gap:3px;margin:4px 0}
+.seg button{border:0;background:transparent;min-height:44px;padding:0 14px;border-radius:9px;font-weight:700;color:#4a5a45;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#c0600e;box-shadow:0 2px 0 #c9b88f}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:center;pointer-events:none}
 .pill{background:rgba(12,34,20,.8);border-radius:12px;padding:2px 10px;display:flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -64,17 +71,20 @@ header p{margin:0;color:var(--mute)}
     <div class="pill"><span>Time</span><b id="hTime">0.00</b></div>
     <div class="prog" aria-hidden="true"><i id="hBar"></i><em id="hTig"></em></div>
     <div class="pill gold"><span>Coins</span><b id="hCoin">0</b></div>
+    <button class="ib v" id="bView" aria-label="Switch camera view">View</button>
     <button class="ib" id="bPause" aria-label="Pause">II</button>
   </div>
   <div class="panel" id="pStart"><div class="card">
     <h2>Ready, tiger?</h2>
     <p>Run one lap as fast as you can. Every crash adds time. Coins add bonus points.</p>
-    <p class="keys"><b>Computer:</b> ↑ ↓ or W S change lane, Space jumps, P pauses</p>
-    <p class="keys"><b>Phone:</b> swipe up or down to change lane, tap to jump, or use the buttons</p>
+    <div class="seg" role="group" aria-label="Camera view"><button data-v="side">Side view</button><button data-v="front">Front view</button></div>
+    <p class="keys help">↑ ↓ or W S change lane, Space jumps, P pauses</p>
     <button class="btn" id="bStart">Start lap</button>
   </div></div>
   <div class="panel" id="pPause" hidden><div class="card">
     <h2>Paused</h2>
+    <div class="seg" role="group" aria-label="Camera view"><button data-v="side">Side view</button><button data-v="front">Front view</button></div>
+    <p class="keys help"></p>
     <button class="btn" id="bResume">Resume</button><button class="btn alt" id="bRestart">Restart</button>
   </div></div>
   <div class="panel" id="pEnd" hidden><div class="card">
@@ -92,8 +102,8 @@ header p{margin:0;color:var(--mute)}
 </div>
 
 <style>
-.pad{display:none;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;user-select:none;-webkit-user-select:none}
-@media (pointer:coarse){.pad{display:flex}}
+.pad{display:none;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch .pad{display:flex}
 .pad button{height:64px;min-width:76px;font-size:24px;font-weight:800;border-radius:16px;border:0;background:#24563a;color:var(--ink);box-shadow:0 5px 0 #0c2416;touch-action:none}
 .pad button:active,.pad button.on{transform:translateY(4px);box-shadow:0 1px 0 #0c2416}
 .ud{display:flex;gap:10px}
@@ -138,6 +148,24 @@ let state='menu',dist=0,speed=0,lf=1,lt=1,z=0,vz=0,stun=0,sink=0,dizzy=0,elapsed
 let obs=[],coins=[],parts=[],floats=[],last=0,lastCount=0;
 let best=null;try{best=JSON.parse(localStorage.getItem('tigerTrailBest')||'null')}catch(e){}
 
+/* ---------- device + view ---------- */
+const root=document.documentElement;
+const isTouch=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+root.classList.toggle('touch',isTouch);
+let view=null;try{view=localStorage.getItem('tigerTrailView')}catch(e){}
+if(view!=='side'&&view!=='front')view=isTouch&&innerHeight>innerWidth?'front':'side';
+const HELP={
+  side:isTouch?'Swipe up or down to change lane, tap to jump. Or use the buttons under the game.':'↑ ↓ or W S change lane, Space jumps, P pauses',
+  front:isTouch?'Swipe left or right to change lane, tap or swipe up to jump. Or use the buttons under the game.':'← → or A D change lane, Space or ↑ jumps, P pauses'};
+function setView(v){
+  view=v;root.classList.toggle('front',v==='front');
+  try{localStorage.setItem('tigerTrailView',v)}catch(e){}
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===v));
+  for(const p of document.querySelectorAll('.help'))p.textContent=HELP[v];
+  $('bUp').textContent=v==='front'?'◀':'▲';$('bDn').textContent=v==='front'?'▶':'▼';
+  $('bUp').setAttribute('aria-label',v==='front'?'Lane left':'Lane up');$('bDn').setAttribute('aria-label',v==='front'?'Lane right':'Lane down');
+}
+
 /* ---------- helpers ---------- */
 const E=(x,y,rx,ry)=>{g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);g.fill()};
 const RR=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()};
@@ -176,7 +204,7 @@ function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitA
 function beep(f,d=.1,type='sine',v=.06,f2){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 
 /* ---------- particles ---------- */
-function puff(x,y,n,col,spread,up){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*spread,vy:-Math.random()*up,life:.5+Math.random()*.4,col,r:1.5+Math.random()*2.5})}
+function puff(x,l,h,n,col,spread,up){for(let i=0;i<n;i++)parts.push({x,l,h,vx:(Math.random()-.5)*spread,vh:Math.random()*up,life:.5+Math.random()*.4,col,r:1.5+Math.random()*2.5})}
 function float(text,col){floats.push({text,col,y:0,life:1})}
 
 /* ---------- controls ---------- */
@@ -204,13 +232,13 @@ function update(dt){
     stun=Math.max(0,stun-dt);dizzy=Math.max(0,dizzy-dt);sink=Math.max(0,sink-dt*1.3);
     phase+=speed*dt*.045;
     lf+=(lt-lf)*Math.min(1,dt*14);
-    if(z>0||vz>0){vz-=1750*dt;z+=vz*dt;if(z<=0){z=0;vz=0;puff(dist-6,laneY(lf),6,'#e2c596',60,30)}}
-    else if(speed>150&&Math.random()<dt*18)puff(dist-22,laneY(lf)-2,1,'#d9b98a',30,18);
+    if(z>0||vz>0){vz-=1750*dt;z+=vz*dt;if(z<=0){z=0;vz=0;puff(dist-6,lf,0,6,'#e2c596',60,30)}}
+    else if(speed>150&&Math.random()<dt*18)puff(dist-22,lf,2,1,'#d9b98a',30,18);
     if(!fin){collide();if(dist>=L)finish()}
     else{doneT+=dt;if(doneT>1.3&&state==='done')results()}
   }
   goT=Math.max(0,goT-dt);shake=Math.max(0,shake-dt*20);
-  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt}
+  for(const p of parts){p.x+=p.vx*dt;p.h+=p.vh*dt;p.vh-=260*dt;p.life-=dt}
   parts=parts.filter(p=>p.life>0);
   for(const f of floats){f.y+=38*dt;f.life-=dt*.9}
   floats=floats.filter(f=>f.life>0);
@@ -223,14 +251,14 @@ function collide(){
     if(lf<o.lane-.45||lf>o.lane+o.span-1+.45)continue;
     if(z>sp.h)continue;
     o.hit=true;pen+=sp.pen;float('+'+sp.pen+'s','#ff5a3c');
-    if(o.t==='puddle'){speed*=.55;puff(o.x,laneY(o.lane),14,'#7cc4f2',160,160);beep(240,.25,'sine',.06,90)}
+    if(o.t==='puddle'){speed*=.55;puff(o.x,o.lane,0,14,'#7cc4f2',160,160);beep(240,.25,'sine',.06,90)}
     else if(o.t==='tree'){stun=.8;dizzy=1.2;speed=0;shake=9;beep(110,.3,'square',.07,60)}
     else if(o.t==='hole'){stun=.9;sink=1;speed*=.2;beep(400,.4,'sawtooth',.05,80)}
     else{stun=.5;dizzy=.8;speed*=.4;shake=5;beep(150,.2,'square',.06,80)}
   }
   for(const c of coins){
     if(c.got||Math.abs(c.x-cxw)>24||Math.abs(lf-c.lane)>.5||Math.abs(c.z-z)>34)continue;
-    c.got=true;coinN++;puff(c.x,laneY(c.lane)-12-c.z,8,'#ffe58a',120,90);
+    c.got=true;coinN++;puff(c.x,c.lane,12+c.z,8,'#ffe58a',120,90);
     beep(1320,.08,'square',.035);setTimeout(()=>beep(1760,.1,'square',.03),60);
   }
 }
