@@ -37,7 +37,7 @@ body{touch-action:manipulation}
 </style>
 <header>
   <div><h1>Tiger Trail Lap</h1><p>One lap of the jungle trail. Dodge, leap, grab the gold, beat the clock.</p></div>
-  <div><div id="best">Best lap: none yet</div><div class="ver">Game version 11 · side buttons</div></div>
+  <div><div id="best">Best lap: none yet</div><div class="ver">Game version 12 · corner buttons</div></div>
 </header>
 
 <style>
@@ -153,10 +153,10 @@ body{touch-action:manipulation}
 .pad .sp button{height:44px;min-width:0;padding:0 10px;font-size:15px;box-shadow:0 3px 0 #0c2416}
 .front .pad button{min-width:58px}
 .touch.front .stage{height:max(300px,calc(100vh - 84px));height:max(300px,calc(100svh - 84px))}
-.sideb{display:none;position:absolute;top:40%;width:64px;height:96px;border:0;border-radius:18px;background:rgba(12,34,20,.5);color:#fff;font-size:30px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-#bL{left:max(8px,env(safe-area-inset-left))}#bR{right:max(8px,env(safe-area-inset-right))}
+.sideb{display:none;position:absolute;bottom:max(10px,env(safe-area-inset-bottom));width:76px;height:72px;border:0;border-radius:18px;background:rgba(12,34,20,.5);color:#fff;font-size:30px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#bL{left:max(10px,env(safe-area-inset-left))}#bR{right:max(10px,env(safe-area-inset-right))}
 .sideb.on{background:rgba(240,138,36,.9);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
-.tip{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);text-align:center;background:rgba(12,34,20,.72);color:#f6f1e3;font-size:13px;line-height:1.3;padding:4px 10px;border-radius:10px;pointer-events:none}
+.tip{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 190px);text-align:center;background:rgba(12,34,20,.72);color:#f6f1e3;font-size:12px;line-height:1.3;padding:4px 10px;border-radius:10px;pointer-events:none}
 .touch.front .sideb,.touch.front .tip{display:block}
 .touch.front .pad{display:none}
 @media (orientation:landscape) and (max-height:520px){
@@ -687,13 +687,13 @@ function renderSide(){
 }
 
 /* ---------- front view (camera behind the tiger) ---------- */
-const CB=160,HZ=140,TY=345,FAR=1500,BAND=70;
-let cxm=300,LS=120,SC0=1;
+const CB=160,HZ=140,FAR=1500,BAND=70;
+let cxm=300,LS=120,SC0=1,TY=345;
 const yAt=d=>HZ+(TY-HZ)*CB/d;
 const P=(u,d)=>({x:cxm+u*LS*CB/d,y:yAt(d),s:SC0*CB/d});
 function quad(u0,u1,d0,d1,col){const a=P(u0,d0),b=P(u1,d0),c=P(u1,d1),e=P(u0,d1);g.fillStyle=col;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c.x,c.y);g.lineTo(e.x,e.y);g.fill()}
 function renderFront(){
-  cxm=VW/2;LS=Math.min(VW*.34,135);SC0=LS/120;
+  cxm=VW/2;LS=Math.min(VW*.34,135);SC0=LS/120;TY=isTouch?312:345;
   const dmin=CB*.7,dmax=FAR+CB,off=-(lf-1)*12;
   const sky=g.createLinearGradient(0,0,0,HZ);sky.addColorStop(0,'#6cc0e6');sky.addColorStop(1,'#dff3d4');
   g.fillStyle=sky;g.fillRect(0,0,VW+12,HZ+2);
