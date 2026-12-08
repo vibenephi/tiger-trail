@@ -37,7 +37,7 @@ body{touch-action:manipulation}
 </style>
 <header>
   <div><h1>Tiger Trail Lap</h1><p>One lap of the jungle trail. Dodge, leap, grab the gold, beat the clock.</p></div>
-  <div><div id="best">Best lap: none yet</div><div class="ver">Game version 10 · you won / you lost</div></div>
+  <div><div id="best">Best lap: none yet</div><div class="ver">Game version 11 · side buttons</div></div>
 </header>
 
 <style>
@@ -101,6 +101,8 @@ body{touch-action:manipulation}
 <div class="game">
 <div class="stage" id="stage">
   <canvas id="cv" aria-label="Tiger running on a jungle trail"></canvas>
+  <button class="sideb" id="bL" aria-label="Move left">◀</button><button class="sideb" id="bR" aria-label="Move right">▶</button>
+  <div class="tip">Swipe forward to go fast · Swipe back to slow · Tap anywhere to jump</div>
   <div class="hud">
     <div class="pill"><span>Time</span><b id="hTime">0.00</b></div>
     <div class="prog" aria-hidden="true"><i id="hBar"></i><em id="hTig"></em></div>
@@ -150,7 +152,13 @@ body{touch-action:manipulation}
 .sp{display:none;flex-direction:column;gap:6px}.front .sp{display:flex}
 .pad .sp button{height:44px;min-width:0;padding:0 10px;font-size:15px;box-shadow:0 3px 0 #0c2416}
 .front .pad button{min-width:58px}
-.touch.front .stage{height:max(300px,calc(100vh - 186px));height:max(300px,calc(100svh - 186px))}
+.touch.front .stage{height:max(300px,calc(100vh - 84px));height:max(300px,calc(100svh - 84px))}
+.sideb{display:none;position:absolute;top:40%;width:64px;height:96px;border:0;border-radius:18px;background:rgba(12,34,20,.5);color:#fff;font-size:30px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#bL{left:max(8px,env(safe-area-inset-left))}#bR{right:max(8px,env(safe-area-inset-right))}
+.sideb.on{background:rgba(240,138,36,.9);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tip{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);text-align:center;background:rgba(12,34,20,.72);color:#f6f1e3;font-size:13px;line-height:1.3;padding:4px 10px;border-radius:10px;pointer-events:none}
+.touch.front .sideb,.touch.front .tip{display:block}
+.touch.front .pad{display:none}
 @media (orientation:landscape) and (max-height:520px){
   .touch .wrap{padding:0}
   .touch .stage,.touch.front .stage{height:100vh;height:100svh;border-radius:0;border:0}
@@ -207,7 +215,7 @@ body{touch-action:manipulation}
   <h3>Controls</h3>
   <div class="scroll"><table class="ctl">
     <tr><th></th><th>Computer</th><th>Phone</th></tr>
-    <tr><th>Front view</th><td>← → change lane, ↑ faster, ↓ slower, Space jump</td><td>Swipe left or right to change lane, swipe up faster, swipe down slower, tap to jump, or use the buttons</td></tr>
+    <tr><th>Front view</th><td>← → change lane, ↑ faster, ↓ slower, Space jump</td><td>◀ ▶ buttons on the sides of the screen change lane, swipe forward to go fast, swipe back to slow down or stop, tap anywhere to jump</td></tr>
     <tr><th>Side view</th><td>↑ ↓ change lane, Space jump</td><td>Swipe up or down to change lane, tap to jump, or use the buttons</td></tr>
     <tr><th>Any time</th><td>P pause, V switch view, M back to menu (when paused or finished)</td><td>II pause, View button, Menu button on the pause and end cards</td></tr>
   </table></div>
@@ -259,7 +267,7 @@ let view=null;try{view=localStorage.getItem('tigerTrailView3')}catch(e){}
 if(view!=='side'&&view!=='front')view='front';
 const HELP={
   side:isTouch?'Swipe up or down to change lane, tap to jump. Or use the on-screen buttons.':'↑ ↓ or W S change lane, Space jumps, P pauses',
-  front:isTouch?'Swipe left or right to change lane, swipe up to go faster, swipe down to slow down or stop, tap to jump. Or use the on-screen buttons.':'← → change lane, ↑ faster, ↓ slower (all the way to a stop), Space jumps, P pauses'};
+  front:isTouch?'Tap ◀ ▶ on the sides of the screen to change lane. Swipe forward to go fast, swipe back to slow down or stop. Tap anywhere to jump.':'← → change lane, ↑ faster, ↓ slower (all the way to a stop), Space jumps, P pauses'};
 function setView(v){
   if(v==='front'&&view!=='front'&&speed>40)want=Math.min(MAXV,speed);
   view=v;root.classList.toggle('front',v==='front');
@@ -640,7 +648,7 @@ function render(){
   if(view==='front')renderFront();else renderSide();
   for(const c of conf){g.save();g.translate(c.x,c.y);g.rotate(c.r);g.fillStyle=c.col;g.fillRect(-3,-5,6,10);g.restore()}
   if(teleF>0){g.fillStyle='rgba(235,215,255,'+Math.min(1,teleF*1.8)+')';g.fillRect(-10,-10,VW+30,420)}
-  if(state==='run'){let by=58/s;for(const [t,tm,mx] of [['fly',flyT,3],['rage',rageT,4]]){if(tm<=0)continue;
+  if(state==='run'){let by=58/s+(isTouch&&view==='front'?48*Math.min(1,1.05/s):0);for(const [t,tm,mx] of [['fly',flyT,3],['rage',rageT,4]]){if(tm<=0)continue;
     const bx=VW/2-70;g.fillStyle='rgba(12,34,20,.82)';RR(bx,by,140,30,9);drawPow(t,bx+15,by+15,.8);
     g.textAlign='left';g.textBaseline='middle';g.font='800 14px "Baloo 2",sans-serif';g.fillStyle=POW[t].c2;g.fillText(POW[t].n+' '+tm.toFixed(1)+'s',bx+30,by+11);
     g.fillStyle='rgba(255,255,255,.2)';RR(bx+30,by+20,100,5,3);g.fillStyle=POW[t].c2;RR(bx+30,by+20,100*tm/mx,5,3);by+=34}}
@@ -725,8 +733,8 @@ function renderFront(){
   g.globalAlpha=1;
   const tp=P(lf-1,CB);floatText(tp.x,tp.y-115*tp.s);
   if(state==='run'||state==='count'||state==='paused'){
-    const lt2=isTouch&&innerHeight<=520&&innerWidth>innerHeight,bx=lt2?VW-142:8,by=lt2?58/s:350;
-    g.save();g.translate(bx-8,by-350);
+    const lt2=isTouch,k=lt2?Math.min(1,1.05/s):1,bx=lt2?VW-10-132*k:8,by=lt2?58/s:350;
+    g.save();g.translate(bx,by);g.scale(k,k);g.translate(-8,-350);
     g.fillStyle='rgba(12,34,20,.82)';RR(8,350,132,42,10);
     g.textAlign='left';g.textBaseline='alphabetic';g.font='700 15px "Baloo 2",sans-serif';g.fillStyle='#f6f1e3';
     g.fillText(state==='run'&&speed<4?'Stopped':'Speed '+Math.round(speed/5)+' km/h',16,368);
@@ -818,7 +826,7 @@ let ts=null;
 cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];ts={x:t.clientX,y:t.clientY};e.preventDefault()},{passive:false});
 cv.addEventListener('touchend',e=>{if(!ts)return;const t=e.changedTouches[0],dx=t.clientX-ts.x,dy=t.clientY-ts.y;ts=null;e.preventDefault();
   const ax=Math.abs(dx),ay=Math.abs(dy);
-  if(view==='front'){if(ax>24&&ax>ay)move(dx<0?-1:1);else if(ay>24&&dy<0)want=Math.min(MAXV,want+90);else if(ay>24)want=Math.max(0,want-120);else jump()}
+  if(view==='front'){const st=Math.min(260,Math.max(70,ay*1.3));if(ax>30&&ax>ay*1.2)move(dx<0?-1:1);else if(ay>20&&dy<0)want=Math.min(MAXV,want+st);else if(ay>20)want=Math.max(0,want-st*1.3);else jump()}
   else{if(ay>24&&ay>ax)move(dy<0?-1:1);else jump()}},{passive:false});
 cv.addEventListener('mousedown',()=>jump());
 const hold=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();b.classList.add('on');fn()});
@@ -826,6 +834,7 @@ const hold=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preven
 for(const [id,key] of [['bFast','up'],['bSlow','dn']]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();b.classList.add('on');held[key]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');held[key]=false})}
+hold('bL',()=>move(-1));hold('bR',()=>move(1));
 hold('bUp',()=>move(-1));hold('bDn',()=>move(1));hold('bJump',jump);
 $('bStart').addEventListener('click',start);$('bAgain').addEventListener('click',start);
 function toMenu(){reset();state='menu';show('pStart');$('bStart').focus({preventScroll:true})}
